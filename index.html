@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bildungswege Baden-Württemberg - Interaktives Tool</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body { 
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #333; 
+  min-height: 100vh;
+  padding: 20px;
+}
+
+.header {
+  text-align: center;
+  color: white;
+  padding: 40px 20px;
+  margin-bottom: 30px;
+}
+
+.header h1 {
+  font-size: 2.5rem;
+  margin-bottom: 10px;
+  text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+}
+
+.header p {
+  font-size: 1.1rem;
+  opacity: 0.95;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  background: white;
+  border-radius: 20px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  overflow: hidden;
+}
+
+/* Tab Navigation */
+.tab-navigation {
+  display: flex;
+  background: #f8f9fa;
+  border-bottom: 2px solid #e0e0e0;
+}
+
+.tab-button {
+  flex: 1;
+  padding: 20px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #666;
+  transition: all 0.3s ease;
+  border-bottom: 3px solid transparent;
+}
+
+.tab-button:hover {
+  background: #e8eaf6;
+  color: #667eea;
+}
+
+.tab-button.active {
+  color: #667eea;
+  background: white;
+  border-bottom: 3px solid #667eea;
+}
+
+.tab-content {
+  display: none;
+  padding: 40px;
+}
+
+.tab-content.active {
+  display: block;
+}
+
+.tool-section {
+  padding: 0;
+}
+
+.input-group {
+  margin-bottom: 30px;
+}
+
+.input-group label {
+  display: block;
+  font-weight: 600;
+  font-size: 1.1rem;
+  color: #667eea;
+  margin-bottom: 10px;
+}
+
+.input-group select {
+  width: 100%;
+  padding: 15px;
+  border: 2px solid #e0e0e0;
+  border-radius: 12px;
+  font-size: 1rem;
+  background: white;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.input-group select:hover {
+  border-color: #667eea;
+}
+
+.input-group select:focus {
+  outline: none;
+  border-color: #667eea;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.button-group {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 30px;
+}
+
+button {
+  flex: 1;
+  padding: 15px 30px;
+  border: none;
+  border-radius: 12px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+}
+
+.btn-secondary {
+  background: #f0f0f0;
+  color: #666;
+}
+
+.btn-secondary:hover {
+  background: #e0e0e0;
+}
+
+#result {
+  margin-top: 30px;
+}
+
+.result-header {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 20px;
+  border-radius: 12px 12px 0 0;
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.result-content {
+  padding: 20px;
+  background: #f8f9fa;
+  border-radius: 0 0 12px 12px;
+}
+
+.path-item {
+  background: white;
+  margin-bottom: 20px;
+  padding: 20px;
+  border-radius: 12px;
+  border-left: 5px solid #667eea;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+  transition: all 0.3s ease;
+}
+
+.path-item:hover {
+  transform: translateX(5px);
+  box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+}
+
+.path-title {
+  font-weight: 600;
+  color: #667eea;
+  margin-bottom: 10px;
+  font-size: 1.1rem;
+}
+
+.path-steps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.step {
+  background: #e8eaf6;
+  padding: 8px 15px;
+  border-radius: 20px;
+  font-size: 0.95rem;
+  color: #5e35b1;
+}
+
+.arrow {
+  color: #667eea;
+  font-weight: bold;
+  font-size: 1.2rem;
+}
+
+.info-box {
+  background: #fff3cd;
+  border-left: 4px solid #ffc107;
+  padding: 15px;
+  margin-top: 20px;
+  border-radius: 8px;
+}
+
+.info-box p {
+  color: #856404;
+  line-height: 1.6;
+}
+
+.special-note {
+  background: #e3f2fd;
+  border-left: 4px solid #2196f3;
+  padding: 12px;
+  margin-top: 10px;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  color: #1565c0;
+}
+
+.duration-badge {
+  display: inline-block;
+  background: #4caf50;
+  color: white;
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 0.85rem;
+  margin-left: 10px;
+}
+
+/* Berufswahl Quiz Styles */
+.quiz-container {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.quiz-question {
+  background: white;
+  padding: 30px;
+  border-radius: 12px;
+  margin-bottom: 20px;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+.quiz-question h3 {
+  color: #667eea;
+  margin-bottom: 20px;
+  font-size: 1.3rem;
+}
+
+.quiz-options {
+  display: grid;
+  gap: 15px;
+}
+
+.quiz-option {
+  padding: 15px 20px;
+  border: 2px solid #e0e0e0;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  background: white;
+}
+
+.quiz-option:hover {
+  border-color: #667eea;
+  background: #f8f9fa;
+}
+
+.quiz-option.selected {
+  border-color: #667eea;
+  background: #e8eaf6;
+}
+
+.quiz-progress {
+  background: #e0e0e0;
+  height: 8px;
+  border-radius: 4px;
+  margin-bottom: 20px;
+  overflow: hidden;
+}
+
+.quiz-progress-bar {
+  background: linear-gradient(90deg, #667eea, #764ba2);
+  height: 100%;
+  transition: width 0.3s ease;
+}
+
+.beruf-card {
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  margin-bottom: 15px;
+  border-left: 5px solid #4caf50;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+.beruf-card h4 {
+  color: #4caf50;
+  margin-bottom: 10px;
+}
+
+.beruf-info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.beruf-tag {
+  background: #e8f5e9;
+  color: #2e7d32;
+  padding: 5px 12px;
+  border-radius: 15px;
+  font-size: 0.85rem;
+}
+
+/* Begriffe Styles */
+.begriffe-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
+}
+
+.begriff-card {
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+  transition: all 0.3s ease;
+}
+
+.begriff-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 15px rgba(0,0,0,0.2);
+}
+
+.begriff-card h3 {
+  color: #667eea;
+  margin-bottom: 10px;
+  font-size: 1.2rem;
+}
+
+.begriff-card p {
+  color: #666;
+  line-height: 1.6;
+}
+
+@media (max-width: 768px) {
+  .header h1 { font-size: 1.8rem; }
+  .tool-section { padding: 20px; }
+  .tab-content { padding: 20px; }
+  .button-group { flex-direction: column; }
+  .path-steps { flex-direction: column; align-items: flex-start; }
+  .tab-button { font-size: 0.9rem; padding: 15px 10px; }
+  .begriffe-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🎓 Bildungswege Baden-Württemberg</h1>
+  <p>Finde deinen individuellen Bildungsweg vom aktuellen Abschluss bis zu deinem Ziel. Das Tool zeigt dir mögliche Wege im beruflichen Bildungssystem auf.</p>
+</div>
+
+<div class="container">
+  <div class="tab-navigation">
+    <button class="tab-button active" onclick="switchTab('bildungswege')">📚 Bildungswege finden</button>
+    <button class="tab-button" onclick="switchTab('berufswahl')">🔍 Was will ich werden?</button>
+    <button class="tab-button" onclick="switchTab('begriffe')">💡 Begriffe erklärt</button>
+  </div>
+
+  <!-- TAB 1: Bildungswege -->
+  <div id="bildungswege" class="tab-content active">
+    <div class="tool-section">
+      
+      <div class="input-group">
+        <label for="start">📍 Wo stehst du aktuell?</label>
+        <select id="start">
+          <option value="">— Bitte auswählen —</option>
+          <option value="ohne">Ohne Abschluss</option>
+          <option value="sbbz">SBBZ (Sonderpädagogisches Bildungs- und Beratungszentrum)</option>
+          <option value="vabo">VABO (Vorqualifizierung Arbeit/Beruf mit Deutschförderung)</option>
+          <option value="haupt">Hauptschulabschluss</option>
+          <option value="mittlere">Mittlere Reife / Fachschulreife</option>
+          <option value="fachhoch">Fachhochschulreife</option>
+          <option value="abitur">Abitur</option>
+        </select>
+      </div>
+
+      <div class="input-group">
+        <label for="ziel">🎯 Welches Ziel möchtest du erreichen?</label>
+        <select id="ziel">
+          <option value="">— Bitte auswählen —</option>
+          <option value="haupt">Hauptschulabschluss</option>
+          <option value="mittlere">Mittlere Reife / Fachschulreife</option>
+          <option value="fachhoch">Fachhochschulreife</option>
+          <option value="abitur">Abitur</option>
+          <option value="berufsabschluss">Berufsabschluss (Duale Ausbildung)</option>
+          <option value="meister">Meister / Techniker / Fachwirt</option>
+          <option value="studium">Studium (Bachelor / Master)</option>
+        </select>
+      </div>
+
+      <div class="button-group">
+        <button class="btn-primary" onclick="showPaths()">🔍 Wege anzeigen</button>
+        <button class="btn-secondary" onclick="reset()">🔄 Zurücksetzen</button>
+      </div>
+
+      <div id="result"></div>
+
+    </div>
+  </div>
+
+  <!-- TAB 2: Berufswahl Quiz -->
+  <div id="berufswahl" class="tab-content">
+    <div class="quiz-container">
+      <h2 style="color: #667eea; margin-bottom: 20px;">Finde heraus, welcher Beruf zu dir passt!</h2>
+      <div class="quiz-progress">
+        <div class="quiz-progress-bar" id="quiz-progress" style="width: 0%"></div>
+      </div>
+      <div id="quiz-content"></div>
+    </div>
+  </div>
+
+  <!-- TAB 3: Begriffe -->
+  <div id="begriffe" class="tab-content">
+    <h2 style="color: #667eea; margin-bottom: 30px;">Wichtige Begriffe erklärt</h2>
+    <div class="begriffe-grid">
+      <div class="begriff-card">
+        <h3>SBBZ</h3>
+        <p>Sonderpädagogisches Bildungs- und Beratungszentrum. Schulen für Kinder und Jugendliche mit besonderem Förderbedarf.</p>
+      </div>
+      <div class="begriff-card">
+        <h3>VABO</h3>
+        <p>Vorqualifizierungsjahr Arbeit/Beruf mit Schwerpunkt Erwerb von Deutschkenntnissen. Für zugewanderte Jugendliche ohne ausreichende Deutschkenntnisse.</p>
+      </div>
+      <div class="begriff-card">
+        <h3>AVdual</h3>
+        <p>Ausbildungsvorbereitung dual. Vorbereitung auf eine Berufsausbildung durch individuelles Lernen und intensive Betriebspraktika.</p>
+      </div>
+      <div class="begriff-card">
+        <h3>VAB</h3>
+        <p>Vorqualifizierungsjahr Arbeit/Beruf. Vermittelt berufliche Grundkenntnisse in bis zu 3 Berufsfeldern.</p>
+      </div>
+      <div class="begriff-card">
+        <h3>BEJ</h3>
+        <p>Berufseinstiegsjahr. Baut auf dem Hauptschulabschluss auf und vermittelt Inhalte von etwa der Hälfte des ersten Ausbildungsjahres.</p>
+      </div>
+      <div class="begriff-card">
+        <h3>1BFS</h3>
+        <p>1-jährige Berufsfachschule. Vermittelt berufliche Grundbildung und kann als erstes Ausbildungsjahr angerechnet werden. Mit Abschluss erhält man einen dem Hauptschulabschluss gleichwertigen Bildungsstand.</p>
+      </div>
+      <div class="begriff-card">
+        <h3>2BFS</h3>
+        <p>2-jährige Berufsfachschule. Führt zur Fachschulreife (= Mittlere Reife) und vermittelt berufliche Grundbildung.</p>
+      </div>
+      <div class="begriff-card">
+        <h3>Fachschulreife</h3>
+        <p>Gleichwertig mit der Mittleren Reife. Berechtigt zum Besuch von Berufskollegs und Beruflichen Gymnasien.</p>
+      </div>
+      <div class="begriff-card">
+        <h3>Berufskolleg (BK)</h3>
+        <p>Schulische Vollzeitausbildung, die zur Fachhochschulreife führt. Es gibt 1-jährige (BK I) und 2-jährige Berufskollegs (BK II).</p>
+      </div>
+      <div class="begriff-card">
+        <h3>Berufliches Gymnasium</h3>
+        <p>3-jähriger Weg zum Abitur mit beruflicher Orientierung. Verschiedene Richtungen wie Technik, Wirtschaft oder Gesundheit.</p>
+      </div>
+      <div class="begriff-card">
+        <h3>Fachhochschulreife</h3>
+        <p>Berechtigt zum Studium an Fachhochschulen und Dualen Hochschulen. Auch "Fachabitur" genannt.</p>
+      </div>
+      <div class="begriff-card">
+        <h3>Berufsoberschule (BOS)</h3>
+        <p>Weg zum Abitur für Personen mit mittlerem Bildungsabschluss und abgeschlossener Berufsausbildung.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ========== TAB SWITCHING ==========
+function switchTab(tabName) {
+  // Hide all tabs
+  document.querySelectorAll('.tab-content').forEach(tab => {
+    tab.classList.remove('active');
+  });
+  document.querySelectorAll('.tab-button').forEach(btn => {
+    btn.classList.remove('active');
+  });
+  
+  // Show selected tab
+  document.getElementById(tabName).classList.add('active');
+  event.target.classList.add('active');
+  
+  // Initialize quiz if switching to Berufswahl
+  if (tabName === 'berufswahl' && !quizStarted) {
+    startQuiz();
+  }
+}
+
+// ========== BILDUNGSWEGE PATHS ==========
+const paths = {
+  "ohne": {
+    "haupt": [
+      {
+        title: "Weg über AVdual",
+        steps: ["Ohne Abschluss", "AVdual", "Hauptschulabschluss"],
+        note: "AVdual bietet individuelle Begleitung und Betriebspraktika zur Vorbereitung auf eine Ausbildung.",
+        duration: "1 Jahr"
+      },
+      {
+        title: "Weg über 1-jährige Berufsfachschule",
+        steps: ["Ohne Abschluss", "1-jährige Berufsfachschule", "Hauptschulabschluss"],
+        note: "Mit erfolgreichem Abschluss der 1-jährigen BFS wird ein dem Hauptschulabschluss gleichwertiger Bildungsstand erworben.",
+        duration: "1 Jahr"
+      },
+      {
+        title: "Weg über VAB",
+        steps: ["Ohne Abschluss", "VAB", "Zentrale Abschlussprüfung", "Hauptschulabschluss"],
+        note: "Im VAB werden berufliche Grundlagen in bis zu 3 Berufsfeldern vermittelt.",
+        duration: "1 Jahr"
+      }
+    ],
+    "mittlere": [
+      {
+        title: "Weg über 2-jährige Berufsfachschule",
+        steps: ["Ohne Abschluss", "AVdual/VAB", "Hauptschulabschluss", "2-jährige Berufsfachschule", "Fachschulreife (Mittlere Reife)"],
+        note: "Die 2BFS vermittelt neben der Fachschulreife auch berufliche Grundbildung.",
+        duration: "3 Jahre"
+      },
+      {
+        title: "Weg über Duale Ausbildung",
+        steps: ["Ohne Abschluss", "AVdual", "Hauptschulabschluss", "Duale Ausbildung mit guten Leistungen", "Mittlere Reife"],
+        note: "Bei guten Leistungen kann während der Ausbildung die Mittlere Reife erworben werden.",
+        duration: "4 Jahre"
+      }
+    ],
+    "fachhoch": [
+      {
+        title: "Klassischer Weg",
+        steps: ["Ohne Abschluss", "Hauptschulabschluss", "Mittlere Reife", "Berufskolleg", "Fachhochschulreife"],
+        duration: "4-5 Jahre"
+      }
+    ],
+    "abitur": [
+      {
+        title: "Weg über Berufliches Gymnasium",
+        steps: ["Ohne Abschluss", "Hauptschulabschluss", "Mittlere Reife", "Berufliches Gymnasium", "Abitur"],
+        duration: "6 Jahre"
+      }
+    ],
+    "berufsabschluss": [
+      {
+        title: "Weg zur Dualen Ausbildung",
+        steps: ["Ohne Abschluss", "AVdual", "Hauptschulabschluss", "Duale Ausbildung", "Berufsabschluss"],
+        note: "AVdual bereitet optimal auf eine Ausbildung vor.",
+        duration: "4-5 Jahre"
+      }
+    ],
+    "meister": [
+      {
+        title: "Weg über Ausbildung und Aufstiegsfortbildung",
+        steps: ["Ohne Abschluss", "Hauptschulabschluss", "Duale Ausbildung", "Berufspraxis", "Meister/Techniker"],
+        duration: "8-10 Jahre"
+      }
+    ],
+    "studium": [
+      {
+        title: "Weg über Abitur",
+        steps: ["Ohne Abschluss", "Hauptschulabschluss", "Mittlere Reife", "Abitur", "Studium"],
+        duration: "9+ Jahre"
+      }
+    ]
+  },
+  
+  "sbbz": {
+    "haupt": [
+      {
+        title: "Direkter Weg",
+        steps: ["SBBZ", "Hauptschulabschluss"],
+        note: "Bei entsprechenden Leistungen direkt am SBBZ möglich.",
+        duration: "variabel"
+      },
+      {
+        title: "Weg über 1-jährige Berufsfachschule",
+        steps: ["SBBZ", "1-jährige Berufsfachschule", "Hauptschulabschluss"],
+        note: "Die 1BFS vermittelt berufliche Grundbildung.",
+        duration: "1+ Jahr"
+      }
+    ],
+    "mittlere": [
+      {
+        title: "Weg über 2-jährige Berufsfachschule",
+        steps: ["SBBZ", "Hauptschulabschluss", "2-jährige Berufsfachschule", "Fachschulreife"],
+        duration: "2+ Jahre"
+      }
+    ],
+    "fachhoch": [
+      {
+        title: "Weg über Berufskolleg",
+        steps: ["SBBZ", "Hauptschulabschluss", "Mittlere Reife", "Berufskolleg", "Fachhochschulreife"],
+        duration: "4-5 Jahre"
+      }
+    ],
+    "abitur": [
+      {
+        title: "Weg über Berufliches Gymnasium",
+        steps: ["SBBZ", "Hauptschulabschluss", "Mittlere Reife", "Berufliches Gymnasium", "Abitur"],
+        duration: "5-6 Jahre"
+      }
+    ],
+    "berufsabschluss": [
+      {
+        title: "Weg zur Dualen Ausbildung",
+        steps: ["SBBZ", "Hauptschulabschluss", "Duale Ausbildung", "Berufsabschluss"],
+        note: "Mit Unterstützung durch Berufsberatung und ggf. Reha-Maßnahmen.",
+        duration: "3-4 Jahre"
+      }
+    ],
+    "meister": [
+      {
+        title: "Weg über Ausbildung und Fortbildung",
+        steps: ["SBBZ", "Hauptschulabschluss", "Ausbildung", "Berufspraxis", "Meister/Techniker"],
+        duration: "7-10 Jahre"
+      }
+    ],
+    "studium": [
+      {
+        title: "Weg über Abitur",
+        steps: ["SBBZ", "Hauptschulabschluss", "Mittlere Reife", "Abitur", "Studium"],
+        duration: "9+ Jahre"
+      }
+    ]
+  },
+  
+  "vabo": {
+    "haupt": [
+      {
+        title: "Weg über AVdual",
+        steps: ["VABO", "AVdual", "Hauptschulabschluss"],
+        note: "Wichtig: Ausreichende Deutschkenntnisse (ca. B1) erforderlich.",
+        duration: "2 Jahre"
+      },
+      {
+        title: "Weg über 1-jährige Berufsfachschule",
+        steps: ["VABO", "1-jährige Berufsfachschule", "Hauptschulabschluss"],
+        note: "Mit ausreichenden Deutschkenntnissen direkt in die 1BFS.",
+        duration: "2 Jahre"
+      }
+    ],
+    "mittlere": [
+      {
+        title: "Weg über 2-jährige Berufsfachschule",
+        steps: ["VABO", "AVdual", "Hauptschulabschluss", "2-jährige Berufsfachschule", "Fachschulreife"],
+        duration: "4 Jahre"
+      }
+    ],
+    "fachhoch": [
+      {
+        title: "Weg über Berufskolleg",
+        steps: ["VABO", "Hauptschulabschluss", "Mittlere Reife", "Berufskolleg", "Fachhochschulreife"],
+        duration: "5-6 Jahre"
+      }
+    ],
+    "abitur": [
+      {
+        title: "Weg über Berufliches Gymnasium",
+        steps: ["VABO", "Hauptschulabschluss", "Mittlere Reife", "Berufliches Gymnasium", "Abitur"],
+        duration: "7 Jahre"
+      }
+    ],
+    "berufsabschluss": [
+      {
+        title: "Weg zur Ausbildung",
+        steps: ["VABO", "AVdual", "Hauptschulabschluss", "Duale Ausbildung", "Berufsabschluss"],
+        note: "Ggf. mit ausbildungsbegleitenden Hilfen (abH).",
+        duration: "5-6 Jahre"
+      }
+    ],
+    "meister": [
+      {
+        title: "Weg über Ausbildung und Fortbildung",
+        steps: ["VABO", "Hauptschulabschluss", "Ausbildung", "Berufspraxis", "Meister/Techniker"],
+        duration: "9-11 Jahre"
+      }
+    ],
+    "studium": [
+      {
+        title: "Weg über Abitur",
+        steps: ["VABO", "Hauptschulabschluss", "Mittlere Reife", "Abitur", "Studium"],
+        duration: "10+ Jahre"
+      }
+    ]
+  },
+  
+  "haupt": {
+    "mittlere": [
+      {
+        title: "Weg über 2-jährige Berufsfachschule",
+        steps: ["Hauptschulabschluss", "2-jährige Berufsfachschule", "Fachschulreife (Mittlere Reife)"],
+        note: "Die 2BFS vermittelt gleichzeitig berufliche Grundbildung.",
+        duration: "2 Jahre"
+      },
+      {
+        title: "Weg über Duale Ausbildung",
+        steps: ["Hauptschulabschluss", "Duale Ausbildung mit guten Leistungen", "Mittlere Reife"],
+        note: "Bei guten Leistungen kann die Mittlere Reife zusätzlich erworben werden.",
+        duration: "3 Jahre"
+      }
+    ],
+    "fachhoch": [
+      {
+        title: "Weg über Berufskolleg",
+        steps: ["Hauptschulabschluss", "Mittlere Reife", "Berufskolleg", "Fachhochschulreife"],
+        duration: "3-4 Jahre"
+      }
+    ],
+    "abitur": [
+      {
+        title: "Weg über Berufliches Gymnasium",
+        steps: ["Hauptschulabschluss", "Mittlere Reife", "Berufliches Gymnasium", "Abitur"],
+        duration: "5 Jahre"
+      }
+    ],
+    "berufsabschluss": [
+      {
+        title: "Direkter Weg zur Dualen Ausbildung",
+        steps: ["Hauptschulabschluss", "Duale Ausbildung", "Berufsabschluss"],
+        note: "Mit Hauptschulabschluss stehen viele Ausbildungsberufe offen.",
+        duration: "2-3,5 Jahre"
+      }
+    ],
+    "meister": [
+      {
+        title: "Weg über Ausbildung und Aufstiegsfortbildung",
+        steps: ["Hauptschulabschluss", "Duale Ausbildung", "Berufspraxis", "Meister/Techniker"],
+        duration: "6-8 Jahre"
+      }
+    ],
+    "studium": [
+      {
+        title: "Weg über Abitur",
+        steps: ["Hauptschulabschluss", "Mittlere Reife", "Abitur", "Studium"],
+        duration: "8+ Jahre"
+      },
+      {
+        title: "Weg über berufliche Qualifikation",
+        steps: ["Hauptschulabschluss", "Ausbildung", "Berufspraxis (3 Jahre)", "Studium ohne Abitur"],
+        note: "Für beruflich Qualifizierte ist ein Studium ohne Abitur möglich.",
+        duration: "9+ Jahre"
+      }
+    ]
+  },
+  
+  "mittlere": {
+    "fachhoch": [
+      {
+        title: "Weg über Berufskolleg",
+        steps: ["Mittlere Reife", "Berufskolleg", "Fachhochschulreife"],
+        note: "Berufskollegs gibt es in verschiedenen Fachrichtungen.",
+        duration: "1-2 Jahre"
+      },
+      {
+        title: "Weg über Duale Ausbildung mit Zusatzqualifikation",
+        steps: ["Mittlere Reife", "Duale Ausbildung + Zusatzunterricht", "Fachhochschulreife"],
+        note: "Ausbildungsbegleitender Erwerb der Fachhochschulreife möglich.",
+        duration: "3 Jahre"
+      }
+    ],
+    "abitur": [
+      {
+        title: "Weg über Berufliches Gymnasium",
+        steps: ["Mittlere Reife", "Berufliches Gymnasium", "Abitur"],
+        note: "3-jähriger Weg mit beruflicher Orientierung.",
+        duration: "3 Jahre"
+      },
+      {
+        title: "Weg über Allgemeinbildendes Gymnasium",
+        steps: ["Mittlere Reife", "Gymnasiale Oberstufe", "Abitur"],
+        note: "Voraussetzung: Versetzung in Klasse 11.",
+        duration: "3 Jahre"
+      }
+    ],
+    "berufsabschluss": [
+      {
+        title: "Direkter Weg zur Dualen Ausbildung",
+        steps: ["Mittlere Reife", "Duale Ausbildung", "Berufsabschluss"],
+        note: "Mit Mittlerer Reife stehen nahezu alle Ausbildungsberufe offen.",
+        duration: "2-3,5 Jahre"
+      }
+    ],
+    "meister": [
+      {
+        title: "Weg über Ausbildung und Aufstiegsfortbildung",
+        steps: ["Mittlere Reife", "Duale Ausbildung", "Berufspraxis", "Meister/Techniker"],
+        duration: "6-9 Jahre"
+      }
+    ],
+    "studium": [
+      {
+        title: "Klassischer Weg über Abitur",
+        steps: ["Mittlere Reife", "Abitur", "Studium"],
+        duration: "6+ Jahre"
+      },
+      {
+        title: "Weg über Fachhochschulreife",
+        steps: ["Mittlere Reife", "Berufskolleg", "Fachhochschulreife", "Studium (FH/DHBW)"],
+        duration: "4+ Jahre"
+      }
+    ]
+  },
+  
+  "fachhoch": {
+    "abitur": [
+      {
+        title: "Weg über Berufsoberschule",
+        steps: ["Fachhochschulreife", "Berufsoberschule (mit abgeschlossener Ausbildung)", "Abitur"],
+        note: "Voraussetzung: Abgeschlossene Berufsausbildung.",
+        duration: "2 Jahre"
+      }
+    ],
+    "berufsabschluss": [
+      {
+        title: "Direkter Weg zur Dualen Ausbildung",
+        steps: ["Fachhochschulreife", "Duale Ausbildung", "Berufsabschluss"],
+        note: "Auch mit Fachhochschulreife kann eine Ausbildung sinnvoll sein.",
+        duration: "2-3,5 Jahre"
+      }
+    ],
+    "meister": [
+      {
+        title: "Weg über Ausbildung und Aufstiegsfortbildung",
+        steps: ["Fachhochschulreife", "Duale Ausbildung", "Berufspraxis", "Meister/Techniker"],
+        duration: "6-8 Jahre"
+      }
+    ],
+    "studium": [
+      {
+        title: "Direktes Studium",
+        steps: ["Fachhochschulreife", "Studium an Fachhochschule/Dualer Hochschule"],
+        note: "Fachhochschulreife berechtigt zum Studium an FH und DHBW.",
+        duration: "3-4 Jahre Bachelor"
+      }
+    ]
+  },
+  
+  "abitur": {
+    "berufsabschluss": [
+      {
+        title: "Direkter Weg zur Dualen Ausbildung",
+        steps: ["Abitur", "Duale Ausbildung", "Berufsabschluss"],
+        note: "Auch mit Abitur kann eine Ausbildung der richtige Weg sein.",
+        duration: "2-3,5 Jahre"
+      }
+    ],
+    "meister": [
+      {
+        title: "Weg über Ausbildung und Aufstiegsfortbildung",
+        steps: ["Abitur", "Duale Ausbildung", "Berufspraxis", "Meister/Techniker"],
+        duration: "6-8 Jahre"
+      }
+    ],
+    "studium": [
+      {
+        title: "Direktes Studium",
+        steps: ["Abitur", "Studium an Universität/Hochschule"],
+        note: "Abitur berechtigt zum Studium aller Studiengänge.",
+        duration: "3-5 Jahre Bachelor, 1-2 Jahre Master"
+      }
+    ]
+  }
+};
+
+function showPaths() {
+  const start = document.getElementById("start").value;
+  const ziel = document.getElementById("ziel").value;
+  const resultDiv = document.getElementById("result");
+  
+  resultDiv.innerHTML = "";
+  
+  if (!start || !ziel) {
+    resultDiv.innerHTML = `
+      <div class="result-header">⚠️ Bitte auswählen</div>
+      <div class="result-content">
+        <p style="text-align: center; padding: 20px;">Bitte wähle sowohl einen Startpunkt als auch ein Ziel aus.</p>
+      </div>
+    `;
+    return;
+  }
+  
+  if (start === ziel) {
+    resultDiv.innerHTML = `
+      <div class="result-header">✓ Ziel erreicht</div>
+      <div class="result-content">
+        <p style="text-align: center; padding: 20px;"><strong>Du hast dein Ziel bereits erreicht!</strong></p>
+      </div>
+    `;
+    return;
+  }
+  
+  const availablePaths = paths[start]?.[ziel];
+  
+  if (!availablePaths || availablePaths.length === 0) {
+    resultDiv.innerHTML = `
+      <div class="result-header">ℹ️ Zwischenschritte erforderlich</div>
+      <div class="result-content">
+        <p style="padding: 20px;"><strong>Für dieses Ziel sind Zwischenschritte notwendig.</strong></p>
+        <div class="info-box">
+          <p><strong>💡 Tipp:</strong> Wähle zunächst einen Zwischenschritt als Ziel aus (z.B. erst Hauptschulabschluss, dann Mittlere Reife). Mit Abschluss, immer Anschluss!</p>
+        </div>
+      </div>
+    `;
+    return;
+  }
+  
+  let html = `
+    <div class="result-header">
+      ✨ ${availablePaths.length} ${availablePaths.length === 1 ? 'Weg gefunden' : 'Wege gefunden'}
+    </div>
+    <div class="result-content">
+  `;
+  
+  availablePaths.forEach((path, index) => {
+    html += `
+      <div class="path-item">
+        <div class="path-title">
+          Weg ${index + 1}: ${path.title}
+          ${path.duration ? `<span class="duration-badge">⏱️ ${path.duration}</span>` : ''}
+        </div>
+        <div class="path-steps">
+    `;
+    
+    path.steps.forEach((step, stepIndex) => {
+      html += `<span class="step">${step}</span>`;
+      if (stepIndex < path.steps.length - 1) {
+        html += `<span class="arrow">→</span>`;
+      }
+    });
+    
+    html += `</div>`;
+    
+    if (path.note) {
+      html += `
+        <div class="special-note">
+          <strong>ℹ️ Hinweis:</strong> ${path.note}
+        </div>
+      `;
+    }
+    
+    html += `</div>`;
+  });
+  
+  html += `
+      <div class="info-box">
+        <p><strong>💡 Wichtig:</strong> Die angezeigten Wege sind die häufigsten Bildungspfade. Es können je nach individueller Situation auch weitere Möglichkeiten bestehen.</p>
+        <p style="margin-top: 10px;"><strong>Beratung nutzen:</strong> Für persönliche Bildungsberatung wende dich an die Berufsberatung der Agentur für Arbeit oder die Schulsozialarbeit.</p>
+      </div>
+    </div>
+  `;
+  
+  resultDiv.innerHTML = html;
+  resultDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function reset() {
+  document.getElementById("start").value = "";
+  document.getElementById("ziel").value = "";
+  document.getElementById("result").innerHTML = "";
+}
+
+// ========== BERUFSWAHL QUIZ ==========
+let quizStarted = false;
+let currentQuestion = 0;
+let answers = {
+  interests: [],
+  workType: '',
+  field: '',
+  activities: []
+};
+
+const quizQuestions = [
+  {
+    question: "Was machst du gerne in deiner Freizeit?",
+    type: "multiple",
+    options: [
+      { text: "Mit dem Computer arbeiten", value: "computer" },
+      { text: "Sport treiben oder draußen sein", value: "sport" },
+      { text: "Basteln oder etwas bauen", value: "handwerk" },
+      { text: "Lesen oder schreiben", value: "kommunikation" },
+      { text: "Anderen helfen", value: "sozial" },
+      { text: "Kochen oder backen", value: "gastronomie" }
+    ],
+    key: "interests"
+  },
+  {
+    question: "Wie arbeitest du am liebsten?",
+    type: "single",
+    options: [
+      { text: "Mit meinen Händen / praktisch", value: "handwerk" },
+      { text: "Mit Menschen zusammen", value: "sozial" },
+      { text: "Am Computer", value: "it" },
+      { text: "Im Büro / am Schreibtisch", value: "buero" },
+      { text: "Draußen / in Bewegung", value: "outdoor" }
+    ],
+    key: "workType"
+  },
+  {
+    question: "Welcher Bereich interessiert dich am meisten?",
+    type: "single",
+    options: [
+      { text: "Technik & Maschinen", value: "technik" },
+      { text: "Gesundheit & Pflege", value: "gesundheit" },
+      { text: "Wirtschaft & Handel", value: "wirtschaft" },
+      { text: "Kreatives & Gestaltung", value: "kreativ" },
+      { text: "Natur & Umwelt", value: "natur" },
+      { text: "IT & Digitales", value: "it" }
+    ],
+    key: "field"
+  },
+  {
+    question: "Was würdest du gerne machen?",
+    type: "multiple",
+    options: [
+      { text: "Dinge reparieren", value: "reparieren" },
+      { text: "Verkaufen & beraten", value: "verkauf" },
+      { text: "Pflegen & betreuen", value: "pflege" },
+      { text: "Programmieren", value: "programmieren" },
+      { text: "Gestalten & designen", value: "design" },
+      { text: "Organisieren & planen", value: "organisation" }
+    ],
+    key: "activities"
+  }
+];
+
+function startQuiz() {
+  quizStarted = true;
+  currentQuestion = 0;
+  answers = { interests: [], workType: '', field: '', activities: [] };
+  showQuestion();
+}
+
+function showQuestion() {
+  const question = quizQuestions[currentQuestion];
+  const progress = ((currentQuestion + 1) / quizQuestions.length) * 100;
+  document.getElementById('quiz-progress').style.width = progress + '%';
+  
+  let html = `
+    <div class="quiz-question">
+      <h3>Frage ${currentQuestion + 1} von ${quizQuestions.length}</h3>
+      <h3>${question.question}</h3>
+      <div class="quiz-options">
+  `;
+  
+  question.options.forEach((option, index) => {
+    html += `
+      <div class="quiz-option" onclick="selectOption(${index}, '${question.type}', '${question.key}')">
+        ${option.text}
+      </div>
+    `;
+  });
+  
+  html += `
+      </div>
+      <button class="btn-primary" style="margin-top: 20px; width: 100%;" onclick="nextQuestion()">
+        ${currentQuestion === quizQuestions.length - 1 ? 'Ergebnis anzeigen' : 'Weiter'}
+      </button>
+    </div>
+  `;
+  
+  document.getElementById('quiz-content').innerHTML = html;
+}
+
+function selectOption(index, type, key) {
+  const options = document.querySelectorAll('.quiz-option');
+  const question = quizQuestions[currentQuestion];
+  const value = question.options[index].value;
+  
+  if (type === 'single') {
+    options.forEach(opt => opt.classList.remove('selected'));
+    options[index].classList.add('selected');
+    answers[key] = value;
+  } else {
+    options[index].classList.toggle('selected');
+    if (options[index].classList.contains('selected')) {
+      if (!answers[key].includes(value)) {
+        answers[key].push(value);
+      }
+    } else {
+      answers[key] = answers[key].filter(v => v !== value);
+    }
+  }
+}
+
+function nextQuestion() {
+  if (currentQuestion < quizQuestions.length - 1) {
+    currentQuestion++;
+    showQuestion();
+  } else {
+    showResults();
+  }
+}
+
+function showResults() {
+  const berufe = getMatchingBerufe();
+  
+  let html = `
+    <div style="background: white; padding: 30px; border-radius: 12px;">
+      <h2 style="color: #4caf50; margin-bottom: 20px;">🎯 Diese Berufe könnten zu dir passen:</h2>
+  `;
+  
+  berufe.forEach(beruf => {
+    html += `
+      <div class="beruf-card">
+        <h4>${beruf.name}</h4>
+        <p>${beruf.beschreibung}</p>
+        <div class="beruf-info">
+          <span class="beruf-tag">📚 ${beruf.abschluss}</span>
+          <span class="beruf-tag">⏱️ ${beruf.dauer}</span>
+          ${beruf.chancen ? '<span class="beruf-tag">☺ Gute Chancen</span>' : ''}
+        </div>
+      </div>
+    `;
+  });
+  
+  html += `
+      <div class="info-box" style="margin-top: 20px;">
+        <p><strong>💡 Nächster Schritt:</strong> Wechsle zum Tab "Bildungswege finden", um herauszufinden, wie du zu deinem Wunschberuf kommst!</p>
+      </div>
+      <button class="btn-primary" style="width: 100%; margin-top: 20px;" onclick="startQuiz()">
+        🔄 Quiz neu starten
+      </button>
+    </div>
+  `;
+  
+  document.getElementById('quiz-content').innerHTML = html;
+}
+
+function getMatchingBerufe() {
+  // Basierend auf den Antworten passende Berufe ermitteln
+  const berufeDB = {
+    technik: [
+      { name: "Elektroniker/in", beschreibung: "Installiere elektrische Anlagen und halte sie instand.", abschluss: "Mittlere Reife", dauer: "3,5 Jahre", chancen: true },
+      { name: "Industriemechaniker/in", beschreibung: "Stelle Maschinen und Anlagen her und warte sie.", abschluss: "Hauptschulabschluss", dauer: "3,5 Jahre", chancen: true },
+      { name: "KFZ-Mechatroniker/in", beschreibung: "Repariere und warte Fahrzeuge.", abschluss: "Mittlere Reife", dauer: "3,5 Jahre", chancen: true }
+    ],
+    gesundheit: [
+      { name: "Medizinische/r Fachangestellte/r", beschreibung: "Unterstütze Ärzte bei der Behandlung und Betreuung von Patienten.", abschluss: "Mittlere Reife", dauer: "3 Jahre", chancen: true },
+      { name: "Pflegefachmann/frau", beschreibung: "Pflege und betreue kranke und ältere Menschen.", abschluss: "Mittlere Reife", dauer: "3 Jahre", chancen: true },
+      { name: "Zahnmedizinische/r Fachangestellte/r", beschreibung: "Assistiere bei zahnärztlichen Behandlungen.", abschluss: "Mittlere Reife", dauer: "3 Jahre", chancen: true }
+    ],
+    wirtschaft: [
+      { name: "Kaufmann/frau für Büromanagement", beschreibung: "Organisiere und bearbeite bürowirtschaftliche Aufgaben.", abschluss: "Mittlere Reife", dauer: "3 Jahre", chancen: true },
+      { name: "Industriekaufmann/frau", beschreibung: "Steuere betriebswirtschaftliche Abläufe in Unternehmen.", abschluss: "Mittlere Reife", dauer: "3 Jahre", chancen: true },
+      { name: "Kaufmann/frau im Einzelhandel", beschreibung: "Verkaufe Waren und berate Kunden.", abschluss: "Hauptschulabschluss", dauer: "3 Jahre", chancen: true }
+    ],
+    kreativ: [
+      { name: "Mediengestalter/in", beschreibung: "Gestalte digitale und Print-Medien.", abschluss: "Mittlere Reife", dauer: "3 Jahre", chancen: false },
+      { name: "Friseur/in", beschreibung: "Schneide, färbe und style Haare.", abschluss: "Hauptschulabschluss", dauer: "3 Jahre", chancen: true },
+      { name: "Tischler/in", beschreibung: "Stelle Möbel und andere Holzprodukte her.", abschluss: "Mittlere Reife", dauer: "3 Jahre", chancen: true }
+    ],
+    it: [
+      { name: "Fachinformatiker/in", beschreibung: "Entwickle Software oder betreue IT-Systeme.", abschluss: "Hochschulreife", dauer: "3 Jahre", chancen: true },
+      { name: "IT-System-Elektroniker/in", beschreibung: "Plane und installiere IT-Systeme.", abschluss: "Mittlere Reife", dauer: "3 Jahre", chancen: true }
+    ],
+    natur: [
+      { name: "Gärtner/in", beschreibung: "Pflege Pflanzen und gestalte Außenanlagen.", abschluss: "Hauptschulabschluss", dauer: "3 Jahre", chancen: true },
+      { name: "Landwirt/in", beschreibung: "Erzeuge pflanzliche und tierische Produkte.", abschluss: "Mittlere Reife", dauer: "3 Jahre", chancen: false }
+    ],
+    gastronomie: [
+      { name: "Koch/Köchin", beschreibung: "Bereite Speisen zu und plane Menüs.", abschluss: "Hauptschulabschluss", dauer: "3 Jahre", chancen: true },
+      { name: "Hotelfachmann/frau", beschreibung: "Betreue Gäste in Hotels und gastronomischen Betrieben.", abschluss: "Mittlere Reife", dauer: "3 Jahre", chancen: true }
+    ]
+  };
+  
+  // Ermittle das Hauptinteressenfeld
+  const field = answers.field || 'wirtschaft';
+  
+  // Gebe passende Berufe zurück
+  return berufeDB[field] || berufeDB.wirtschaft;
+}
+
+// Enter-Taste Support
+document.addEventListener('DOMContentLoaded', function() {
+  const selects = document.querySelectorAll('select');
+  selects.forEach(select => {
+    select.addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+        showPaths();
+      }
+    });
+  });
+});
+</script>
+
+</body>
+</html>
